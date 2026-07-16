@@ -1,0 +1,541 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Brand - FakeProduct Detection</title>
+    <link rel="stylesheet" href="{% static 'css/admin.css'%}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary-color: #f8f9fa;
+            --text-color: #333;
+            --light-gray: #e9ecef;
+            --border-color: #dee2e6;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --warning-color: #ffc107;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            margin-right: 150px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-container {
+            max-width: 700px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .file-upload-container {
+            border: 2px dashed var(--border-color);
+            border-radius: 4px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload-container:hover {
+            border-color: var(--primary-color);
+        }
+
+        .file-upload-container.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-upload-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .file-upload-text {
+            margin-bottom: 1rem;
+        }
+
+        .file-upload-btn {
+            background-color: var(--light-gray);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .file-upload-btn:hover {
+            background-color: #dde2e6;
+        }
+
+        .preview-container {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .logo-preview {
+            max-width: 150px;
+            max-height: 100px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dde2e6;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .messages li {
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+
+        .messages .success {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .messages .error {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--error-color);
+            border-left: 4px solid var(--error-color);
+        }
+
+        .messages .warning {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning-color);
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .form-hint {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--error-color);
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .horizontal-nav {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body class="theme-blue">
+    <header>
+        <div class="logo">
+            <i class="fas fa-shield-alt logo-icon"></i>
+            <h1>FakeProduct Detection</h1>
+        </div>
+
+        <nav class="horizontal-nav">
+            <a href="/admin_dashboard" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/add_brand" class="nav-item active">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Brand</span>
+            </a>
+            <a href="/view_brand" class="nav-item">
+                <i class="fas fa-eye"></i>
+                <span>View Brand</span>
+            </a>
+                 <a href="/logout" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </nav>
+
+        <div class="header-right">
+            <div class="color-picker">
+                <div class="color-option active" data-theme="theme-blue" style="background-color: #4361ee;"></div>
+                <div class="color-option" data-theme="theme-purple" style="background-color: #7209b7;"></div>
+                <div class="color-option" data-theme="theme-green" style="background-color: #2a9d8f;"></div>
+                <div class="color-option" data-theme="theme-red" style="background-color: #e63946;"></div>
+                <div class="color-option" data-theme="theme-orange" style="background-color: #f8961e;"></div>
+            </div>
+
+            <!-- User Profile -->
+            <div class="user-profile">
+                <img src="https://img.freepik.com/free-vector/user-circles-set_78370-4704.jpg?semt=ais_hybrid&w=740&q=80"
+                    alt="Admin User">
+                <span>Admin User</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Add a New Brand</h1>
+        </div>
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div class="card form-container">
+            <form method="POST" enctype="multipart/form-data" id="brandForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="name" class="form-label required">Brand Name</label>
+                    <input type="text" id="name" name="name" class="form-control" required>
+                    <div class="form-hint">Enter the official name of the brand</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Brand Logo</label>
+                    <div class="file-upload-container" id="fileUploadContainer">
+                        <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+                        <div class="file-upload-text">Drag & drop your logo here or click to browse</div>
+                        <button type="button" class="file-upload-btn">Choose File</button>
+                        <input type="file" id="logo" name="logo" class="file-input" accept="image/*">
+                    </div>
+                    <div class="preview-container" id="previewContainer" style="display: none;">
+                        <img src="" alt="Logo Preview" class="logo-preview" id="logoPreview">
+                    </div>
+                    <div class="form-hint">Recommended size: 300x150px. Supported formats: JPG, PNG, SVG</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address" class="form-label required">Address</label>
+                    <textarea id="address" name="address" class="form-control" required></textarea>
+                    <div class="form-hint">Enter the official business address of the brand</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone" class="form-label required">Phone Number</label>
+                    <input type="text" id="phone" name="phone" class="form-control" required>
+                    <div class="form-hint">Enter the official contact number with country code</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label required">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" required>
+                    <div class="form-hint">Enter the official email address for the brand</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i>
+                        Add Brand
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i>
+                        Reset Form
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Color theme changer
+        document.addEventListener('DOMContentLoaded', function () {
+            const colorOptions = document.querySelectorAll('.color-option');
+            const body = document.body;
+
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function () {
+                    // Remove active class from all options
+                    colorOptions.forEach(opt => opt.classList.remove('active'));
+
+                    // Add active class to clicked option
+                    this.classList.add('active');
+
+                    // Change theme
+                    const theme = this.getAttribute('data-theme');
+                    body.className = theme;
+
+                    // Update CSS variables for the new theme
+                    updateThemeColors(theme);
+                });
+            });
+
+            // Navigation active state
+            const navItems = document.querySelectorAll('.nav-item');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function (e) {
+                    // Only set active for non-dropdown items
+                    if (!this.classList.contains('nav-dropdown')) {
+                        navItems.forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                });
+            });
+
+            // File upload functionality
+            const fileInput = document.getElementById('logo');
+            const fileUploadContainer = document.getElementById('fileUploadContainer');
+            const previewContainer = document.getElementById('previewContainer');
+            const logoPreview = document.getElementById('logoPreview');
+            const fileUploadBtn = fileUploadContainer.querySelector('.file-upload-btn');
+
+            // Click on container or button to trigger file input
+            fileUploadContainer.addEventListener('click', function (e) {
+                if (e.target !== fileInput) {
+                    fileInput.click();
+                }
+            });
+
+            fileUploadBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                fileInput.click();
+            });
+
+            // Handle file selection
+            fileInput.addEventListener('change', function () {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        logoPreview.src = e.target.result;
+                        previewContainer.style.display = 'block';
+                    }
+
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+
+            // Drag and drop functionality
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                fileUploadContainer.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                fileUploadContainer.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                fileUploadContainer.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight() {
+                fileUploadContainer.classList.add('dragover');
+            }
+
+            function unhighlight() {
+                fileUploadContainer.classList.remove('dragover');
+            }
+
+            fileUploadContainer.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+
+                if (files.length) {
+                    fileInput.files = files;
+
+                    // Trigger change event
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            }
+
+            // Form validation
+            const form = document.getElementById('brandForm');
+            form.addEventListener('submit', function (e) {
+                let isValid = true;
+                const requiredFields = form.querySelectorAll('[required]');
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.style.borderColor = 'var(--error-color)';
+                    } else {
+                        field.style.borderColor = '';
+                    }
+                });
+
+                // Email validation
+                const emailField = document.getElementById('email');
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (emailField.value && !emailRegex.test(emailField.value)) {
+                    isValid = false;
+                    emailField.style.borderColor = 'var(--error-color)';
+                    alert('Please enter a valid email address');
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields correctly.');
+                }
+            });
+
+            // Update CSS variables based on theme
+            function updateThemeColors(theme) {
+                const root = document.documentElement;
+
+                switch (theme) {
+                    case 'theme-blue':
+                        root.style.setProperty('--primary-color', '#4361ee');
+                        root.style.setProperty('--primary-dark', '#3a56d4');
+                        break;
+                    case 'theme-purple':
+                        root.style.setProperty('--primary-color', '#7209b7');
+                        root.style.setProperty('--primary-dark', '#640a9e');
+                        break;
+                    case 'theme-green':
+                        root.style.setProperty('--primary-color', '#2a9d8f');
+                        root.style.setProperty('--primary-dark', '#24877b');
+                        break;
+                    case 'theme-red':
+                        root.style.setProperty('--primary-color', '#e63946');
+                        root.style.setProperty('--primary-dark', '#d32f3c');
+                        break;
+                    case 'theme-orange':
+                        root.style.setProperty('--primary-color', '#f8961e');
+                        root.style.setProperty('--primary-dark', '#e0871b');
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

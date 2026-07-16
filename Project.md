@@ -1,0 +1,1 @@
+ProjectNavigate to the project folder on vs codeopen **cmd** terminal on vs codecd CODEconda activate envopen Ganache and select "old fashioned shake(etherum)" workspace -> Close only after stopping the server(0xe5Aa224106eEBd027Eb2D516a6875CA58dd98920)cd blockstruffle migratecd ..python manage.py**Closing**ctrl+cconda deactivateclose ganache

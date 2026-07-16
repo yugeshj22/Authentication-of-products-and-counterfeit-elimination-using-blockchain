@@ -1,0 +1,741 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - FakeProduct Detection</title>
+    <link rel="stylesheet" href="{% static 'css/user.css'%}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary-color: #f8f9fa;
+            --text-color: #333;
+            --light-gray: #e9ecef;
+            --border-color: #dee2e6;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .cart-items {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+        }
+
+        .cart-summary {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6c757d;
+        }
+
+        .empty-cart i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            color: var(--light-gray);
+        }
+
+        .empty-cart h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #495057;
+        }
+
+        .empty-cart p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        th {
+            background: linear-gradient(to right, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 1.2rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .product-image {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .product-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .product-price {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        /* Enhanced Quantity Controls */
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+        }
+
+        .quantity-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .quantity-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .quantity-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .quantity-btn:disabled {
+            background-color: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .quantity-input {
+            width: 60px;
+            height: 36px;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 8px;
+        }
+
+        .quantity-input::-webkit-outer-spin-button,
+        .quantity-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .quantity-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-danger {
+            background-color: var(--error-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .price {
+            font-weight: 600;
+            color: var(--success-color);
+        }
+
+        .line-total {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .summary-header {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+        }
+
+        .summary-label {
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .total-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--success-color);
+        }
+
+        .checkout-section {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid var(--light-gray);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--success-color), #20c997);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .continue-shopping {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .continue-shopping:hover {
+            color: var(--primary-dark);
+            transform: translateX(-5px);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                padding: 0 1rem;
+            }
+
+            .cart-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .cart-summary {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .horizontal-nav {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .cart-items {
+                padding: 1.5rem;
+            }
+
+            th,
+            td {
+                padding: 0.8rem 0.5rem;
+            }
+
+            .product-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .product-image {
+                width: 50px;
+                height: 50px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-header h1 {
+                font-size: 1.6rem;
+            }
+
+            .cart-items {
+                padding: 1rem;
+            }
+
+            .quantity-controls {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .quantity-input {
+                width: 50px;
+            }
+        }
+    </style>
+</head>
+<script>
+       let y={}
+    function addition(inputBox, price, total) {
+        const input = document.getElementById(inputBox)
+        let inputInt = parseInt(input.value)+1
+        
+        input.value =inputInt
+   
+        const ff = document.getElementById(price).innerText.replace('₹', '')
+        const cal =   inputInt * parseFloat(ff)  | 0
+        y[inputBox]=cal
+        document.getElementById(total).innerText = `₹${cal}`
+        render()
+    }
+
+    function subtract(inputBox, price, total) {
+        const input = document.getElementById(inputBox)
+        let inputInt = parseFloat(input.value)-1
+
+        if(inputInt==0){
+            return
+        }
+        input.value =inputInt            
+        const ff = document.getElementById(price).innerText.replace('₹', '')
+        const cal =   inputInt  * parseFloat(ff) | 0
+        y[inputBox]=cal
+        document.getElementById(total).innerText = `₹${cal}`
+        render()
+    }
+    
+    function render() {
+        let my =0
+        for (let x in y){
+            my+=y[x]
+        }
+        document.getElementById('total').innerText = `₹${my + 49.00 + 0.1}`
+        document.getElementById('sub_total').innerText = `₹${my}`
+    }
+
+    function loadAll(inputBox, price, total){
+        const inputBox1=document.getElementById(inputBox)
+        const price1=document.getElementById(price)
+        const total1=document.getElementById(total)
+        y[inputBox] = parseFloat(price1.innerText.replace('₹','')) * parseFloat(inputBox1.value)
+        
+      
+    }
+</script>
+
+
+<body class="theme-blue">
+    <header>
+        <div class="logo">
+            <i class="fas fa-shield-alt logo-icon"></i>
+            <h1>FakeProduct Detection</h1>
+        </div>
+
+        <nav class="horizontal-nav">
+            <a href="/user_dashboard" class="nav-item ">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/upload_barcode" class="nav-item">
+                <i class="fas fa-plus-circle"></i>
+                <span>Upload Barcode</span>
+            </a>
+            <a href="/view_cart" class="nav-item active">
+                <i class="fas fa-shopping-cart"></i>
+                <span>View Cart</span>
+            </a>
+            <a href="/view_orders" class="nav-item">
+                <i class="fas fa-shopping-cart"></i>
+                <span>View Orders</span>
+            </a>
+            <a href="/logout" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </nav>
+
+        <div class="header-right">
+            <div class="color-picker">
+                <div class="color-option active" data-theme="theme-blue" style="background-color: #4361ee;"></div>
+                <div class="color-option" data-theme="theme-purple" style="background-color: #7209b7;"></div>
+                <div class="color-option" data-theme="theme-green" style="background-color: #2a9d8f;"></div>
+                <div class="color-option" data-theme="theme-red" style="background-color: #e63946;"></div>
+                <div class="color-option" data-theme="theme-orange" style="background-color: #f8961e;"></div>
+            </div>
+
+            <div class="user-profile">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSry1Jddq4sbcOCmNREGNuNA7_Pgij0yLc7sA&s"
+                    alt="Admin User">
+                <span> User</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1><i class="fas fa-shopping-cart"></i> Your Shopping Cart</h1>
+            <p>Review and manage your selected products</p>
+        </div>
+        {{cart_items}}
+        {% if cart_items %}
+        <div class="cart-container">
+            <div class="cart-items">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                            <tr>
+                                <td>
+                                    <div class="product-info">
+                                        {% if item.product.product_image %}
+                                        <img src="{{ item.product.product_image.url }}" alt="{{ item.product.name }}"
+                                            class="product-image">
+                                        {% else %}
+                                        <div
+                                            style="width: 70px; height: 70px; background: var(--light-gray); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-image" style="color: #6c757d;"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div class="product-details">
+                                            <div class="product-name">{{ item.product.name }}</div>
+                                            <div class="product-price">₹{{ item.product.price }} each</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="quantity-controls">
+                                        <button class="quantity-btn" onclick="subtract('changer__{{item.product.id}}','price__{{item.product.id}}','total__{{item.product.id}}')">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number" name="quantity" id="changer__{{item.product.id}}" value="{{ item.quantity }}" min="1"
+                                            class="quantity-input" required
+                                            disabled
+                                            >
+                                        <button class="quantity-btn" onclick="addition('changer__{{item.product.id}}','price__{{item.product.id}}','total__{{item.product.id}}')">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td class="price" id="price__{{item.product.id }}">₹{{ item.product.price }}</td>
+                                <td class="line-total" id="total__{{ item.product.id }}">₹{{ item.line_total }}</td>
+                                <td>
+                                    <form method="POST" action="{% url 'remove_from_cart' item.product.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-trash"></i> Remove
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <script>loadAll('changer__{{item.product.id}}','price__{{item.product.id}}','total__{{item.product.id}}')</script>
+                          
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-header">Order Summary</div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Subtotal:</span>
+                    <span class="summary-value" id="sub_total">₹{{ total }}</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Shipping:</span>
+                    <span class="summary-value">₹49.00</span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-label">Tax:</span>
+                    <span class="summary-value">₹0.1</span>
+                </div>
+
+                <div class="summary-item" style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                    <span class="summary-label" style="font-size: 1.1rem;">Total:</span>
+                    <span id="total" class="summary-value total-amount">₹{{ total|add:49 }}</span>
+                </div>
+                <div class="checkout-section">
+                    <form action="{% url 'order_details' %}" method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="checkout-btn">
+                            <i class="fas fa-lock"></i> Proceed to Checkout
+                        </button>
+                    </form>
+
+                    <a href="/user_dashboard" class="continue-shopping">
+                        <i class="fas fa-arrow-left"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <i class="fas fa-shopping-cart"></i>
+            <h3>Your Cart is Empty</h3>
+            <p>Add some products to your cart to get started</p>
+            <a href="/user_dashboard" class="btn btn-primary">
+                <i class="fas fa-shopping-bag"></i> Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+
+</body>
+
+<script>
+ render()
+
+
+    // Color theme changer
+    document.addEventListener('DOMContentLoaded', function () {
+        const colorOptions = document.querySelectorAll('.color-option');
+        const body = document.body;
+
+        colorOptions.forEach(option => {
+            option.addEventListener('click', function () {
+                colorOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+
+                const theme = this.getAttribute('data-theme');
+                body.className = theme;
+            });
+        });
+
+
+
+        // Add loading states to forms
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                const button = this.querySelector('button[type="submit"]');
+                if (button) {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                    button.disabled = true;
+
+                    // Revert after 3 seconds if still processing (fallback)
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                    }, 3000);
+                }
+            });
+        });
+
+
+        // Add confirmation for remove actions
+        document.querySelectorAll('form[action*="remove_from_cart"]').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                if (!confirm('Are you sure you want to remove this item from your cart?')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    });
+    
+</script>
+</html>

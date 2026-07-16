@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | BarcodeGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f1b33, #1a2a6c, #2a4b8c);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated Background */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-barcode {
+            position: absolute;
+            height: 40px;
+            width: 200px;
+            background: repeating-linear-gradient(90deg, 
+                transparent, 
+                transparent 10px, 
+                rgba(255, 255, 255, 0.3) 10px, 
+                rgba(255, 255, 255, 0.3) 20px);
+            border-radius: 5px;
+            animation: floatBarcode 25s infinite linear;
+            opacity: 0.7;
+        }
+        
+        .blockchain-node {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: rgba(77, 171, 247, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(77, 171, 247, 0.6);
+            animation: pulseNode 4s infinite alternate;
+        }
+        
+        .data-stream {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4dabf7, transparent);
+            animation: dataFlow 12s infinite linear;
+        }
+        
+        .scan-line {
+            position: absolute;
+            height: 100%;
+            width: 3px;
+            background: linear-gradient(to bottom, transparent, #4dabf7, transparent);
+            animation: scan 8s infinite linear;
+            opacity: 0.6;
+        }
+        
+        @keyframes floatBarcode {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+        
+        @keyframes pulseNode {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes dataFlow {
+            0% {
+                transform: translateX(-100px);
+            }
+            100% {
+                transform: translateX(100vw);
+            }
+        }
+        
+        @keyframes scan {
+            0% {
+                left: -10%;
+            }
+            100% {
+                left: 110%;
+            }
+        }
+        
+        /* Header */
+        header {
+            padding: 20px 0;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+            color: #4dabf7;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo span {
+            color: #4dabf7;
+        }
+        
+        .back-home {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s;
+        }
+        
+        .back-home:hover {
+            color: #4dabf7;
+        }
+        
+        /* Main Container */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .signup-box {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .signup-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #4dabf7, #339af0, #1c7ed6);
+        }
+        
+        .signup-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .signup-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .signup-header p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #4dabf7;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.2);
+        }
+        
+        .input-group i {
+            position: absolute;
+            right: 15px;
+            top: 45px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .password-strength {
+            height: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+        
+        .terms input {
+            margin-top: 3px;
+            accent-color: #4dabf7;
+        }
+        
+        .terms a {
+            color: #4dabf7;
+            text-decoration: none;
+        }
+        
+        .terms a:hover {
+            text-decoration: underline;
+        }
+        
+        .signup-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #4dabf7, #339af0);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .signup-btn:hover {
+            background: linear-gradient(90deg, #339af0, #1c7ed6);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .signup-btn:active {
+            transform: translateY(0);
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 45%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 45%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .social-signup {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .social-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .login-link a {
+            color: #4dabf7;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .login-link a:hover {
+            color: #339af0;
+            text-decoration: underline;
+        }
+        
+        .benefits {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 25px;
+            font-size: 0.9rem;
+        }
+        
+        .benefits-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: #4dabf7;
+        }
+        
+        .benefit-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .benefit-item:last-child {
+            border-bottom: none;
+        }
+        
+        .benefit-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(77, 171, 247, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #4dabf7;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 500px) {
+            .signup-box {
+                padding: 30px 20px;
+            }
+            
+            .social-signup {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background-container" id="background"></div>
+    
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>Barcode<span>Guard</span></h1>
+            </div>
+            <a href="index.html" class="back-home">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="signup-box">
+            <div class="signup-header">
+                <h2>Create Your Account</h2>
+                <p>Join BarcodeGuard to verify product authenticity</p>
+            </div>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter your full name" required>
+                    <i class="fas fa-user"></i>
+                </div>
+                
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="input-group">
+                    <label for="address">Address</label>
+                    <input type="text" id="address" name="address" placeholder="Enter your Address" required>
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="input-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" name="phone" placeholder="Enter your Phone" required>
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password"  name="password" placeholder="Create a password" required>
+                    <i class="fas fa-lock"></i>
+                    <div class="password-strength">
+                        <div class="strength-bar" id="passwordStrength"></div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="confirmPassword" id="confirmpassword" name="confirmPassword" placeholder="Confirm your password" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+                
+                <div class="terms">
+                    <input type="checkbox" id="agreeTerms" required>
+                    <label for="agreeTerms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+                </div>
+                
+                <button type="submit" class="signup-btn">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+                
+                <div class="divider">or sign up with</div>
+                
+                <div class="social-signup">
+                    <button type="button" class="social-btn">
+                        <i class="fab fa-google"></i> Google
+                    </button>
+                    <button type="button" class="social-btn">
+                        <i class="fab fa-apple"></i> Apple
+                    </button>
+                </div>
+                
+                <div class="login-link">
+                    Already have an account? <a href="/user_login">Sign in here</a>
+                </div>
+            </form>
+            
+            <!-- Benefits Section -->
+            <div class="benefits">
+                <div class="benefits-header">
+                    <i class="fas fa-star"></i>
+                    <span>Benefits of Joining</span>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="fas fa-check"></i></div>
+                    <span>Verify product authenticity instantly</span>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="fas fa-check"></i></div>
+                    <span>Access product history and details</span>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="fas fa-check"></i></div>
+                    <span>Receive counterfeit alerts</span>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon"><i class="fas fa-check"></i></div>
+                    <span>Secure and private data handling</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create dynamic background elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const background = document.getElementById('background');
+            
+            // Create floating barcodes
+            for (let i = 0; i < 12; i++) {
+                const barcode = document.createElement('div');
+                barcode.classList.add('floating-barcode');
+                
+                const posX = Math.random() * 100;
+                const delay = Math.random() * 20;
+                const duration = Math.random() * 10 + 20;
+                
+                barcode.style.left = `${posX}%`;
+                barcode.style.animationDelay = `${delay}s`;
+                barcode.style.animationDuration = `${duration}s`;
+                
+                background.appendChild(barcode);
+            }
+            
+            // Create blockchain nodes
+            for (let i = 0; i < 15; i++) {
+                const node = document.createElement('div');
+                node.classList.add('blockchain-node');
+                
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 4;
+                const size = Math.random() * 10 + 8;
+                
+                node.style.left = `${posX}%`;
+                node.style.top = `${posY}%`;
+                node.style.animationDelay = `${delay}s`;
+                node.style.width = `${size}px`;
+                node.style.height = `${size}px`;
+                
+                background.appendChild(node);
+            }
+            
+            // Create data streams
+            for (let i = 0; i < 8; i++) {
+                const stream = document.createElement('div');
+                stream.classList.add('data-stream');
+                
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 10;
+                const duration = Math.random() * 5 + 10;
+                const width = Math.random() * 200 + 100;
+                
+                stream.style.top = `${posY}%`;
+                stream.style.animationDelay = `${delay}s`;
+                stream.style.animationDuration = `${duration}s`;
+                stream.style.width = `${width}px`;
+                
+                background.appendChild(stream);
+            }
+            
+            // Create scan lines
+            for (let i = 0; i < 3; i++) {
+                const scanLine = document.createElement('div');
+                scanLine.classList.add('scan-line');
+                
+                const delay = Math.random() * 5;
+                const duration = Math.random() * 3 + 6;
+                
+                scanLine.style.animationDelay = `${delay}s`;
+                scanLine.style.animationDuration = `${duration}s`;
+                
+                background.appendChild(scanLine);
+            }
+            });
+    </script>
+</body>
+</html>

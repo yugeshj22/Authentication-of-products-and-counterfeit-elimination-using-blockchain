@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | BarcodeGuard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f1b33, #1a2a6c, #2a4b8c);
+            color: white;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Animated Background Elements */
+        .background-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: rgba(77, 171, 247, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        .barcode {
+            position: absolute;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+            animation: scan 8s infinite linear;
+        }
+        
+        .blockchain-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #4dabf7;
+            border-radius: 50%;
+            animation: pulse 3s infinite alternate;
+        }
+        
+        .connection {
+            position: absolute;
+            height: 2px;
+            background: rgba(77, 171, 247, 0.4);
+            transform-origin: 0 0;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0);
+            }
+            25% {
+                transform: translateY(-20px) translateX(10px);
+            }
+            50% {
+                transform: translateY(10px) translateX(20px);
+            }
+            75% {
+                transform: translateY(20px) translateX(-10px);
+            }
+            100% {
+                transform: translateY(0) translateX(0);
+            }
+        }
+        
+        @keyframes scan {
+            0% {
+                transform: rotate(90deg) translateX(-100vh);
+            }
+            100% {
+                transform: rotate(90deg) translateX(100vh);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(77, 171, 247, 0.7);
+            }
+            100% {
+                box-shadow: 0 0 0 10px rgba(77, 171, 247, 0);
+            }
+        }
+        
+        /* Login Container */
+        .login-container {
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #4dabf7, #339af0, #1c7ed6);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: #4dabf7;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo span {
+            color: #4dabf7;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .login-header p {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #4dabf7;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.2);
+        }
+        
+        .input-group i {
+            position: absolute;
+            right: 15px;
+            top: 45px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+        
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .remember input {
+            accent-color: #4dabf7;
+        }
+        
+        .forgot-password {
+            color: #4dabf7;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .forgot-password:hover {
+            color: #339af0;
+            text-decoration: underline;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #4dabf7, #339af0);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .login-btn:hover {
+            background: linear-gradient(90deg, #339af0, #1c7ed6);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .login-btn:active {
+            transform: translateY(0);
+        }
+        
+        .security-notice {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 25px;
+            font-size: 0.9rem;
+        }
+        
+        .security-notice i {
+            color: #4dabf7;
+            margin-right: 10px;
+        }
+        
+        .activity-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .indicator-dots {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4dabf7;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { 
+                transform: scale(0);
+            } 40% { 
+                transform: scale(1.0);
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 500px) {
+            .login-box {
+                padding: 30px 20px;
+            }
+            
+            .options {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Elements -->
+    <div class="background-elements" id="background"></div>
+    
+    <!-- Login Container -->
+    <div class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>Barcode<span>Guard</span></h1>
+            </div>
+            
+            <div class="login-header">
+                <h2>Admin Portal</h2>
+                <p>Secure access to product management system</p>
+            </div>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username"  placeholder="Enter admin username" required>
+                    <i class="fas fa-user"></i>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+                
+                <div class="options">
+                    <div class="remember">
+                        <input type="checkbox" id="remember">
+                        <label for="remember">Remember me</label>
+                    </div>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                </button>
+            </form>
+            
+            <div class="security-notice">
+                <i class="fas fa-shield-alt"></i>
+                <span>This is a secure system. All activities are monitored and logged.</span>
+            </div>
+            
+            <div class="activity-indicator">
+                <span>System Status:</span>
+                <div class="indicator-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                <span id="status-text">All systems operational</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create dynamic background elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const background = document.getElementById('background');
+            
+            // Create particles
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random properties
+                const size = Math.random() * 8 + 2;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 15;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                background.appendChild(particle);
+            }
+            
+            // Create barcode scanning lines
+            for (let i = 0; i < 5; i++) {
+                const barcode = document.createElement('div');
+                barcode.classList.add('barcode');
+                
+                const width = Math.random() * 100 + 50;
+                const delay = Math.random() * 10;
+                const duration = Math.random() * 5 + 8;
+                const posY = Math.random() * 100;
+                
+                barcode.style.width = `${width}px`;
+                barcode.style.top = `${posY}%`;
+                barcode.style.animationDelay = `${delay}s`;
+                barcode.style.animationDuration = `${duration}s`;
+                
+                background.appendChild(barcode);
+            }
+            
+            // Create blockchain nodes and connections
+            const nodes = [];
+            for (let i = 0; i < 8; i++) {
+                const node = document.createElement('div');
+                node.classList.add('blockchain-node');
+                
+                const posX = Math.random() * 90 + 5;
+                const posY = Math.random() * 90 + 5;
+                const delay = Math.random() * 3;
+                
+                node.style.left = `${posX}%`;
+                node.style.top = `${posY}%`;
+                node.style.animationDelay = `${delay}s`;
+                
+                background.appendChild(node);
+                nodes.push({x: posX, y: posY});
+            }
+            
+            // Create connections between nodes
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    // Only create connections for some nodes (to avoid clutter)
+                    if (Math.random() > 0.7) {
+                        const connection = document.createElement('div');
+                        connection.classList.add('connection');
+                        
+                        const dx = nodes[j].x - nodes[i].x;
+                        const dy = nodes[j].y - nodes[i].y;
+                        const length = Math.sqrt(dx * dx + dy * dy);
+                        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                        
+                        connection.style.width = `${length}%`;
+                        connection.style.left = `${nodes[i].x}%`;
+                        connection.style.top = `${nodes[i].y}%`;
+                        connection.style.transform = `rotate(${angle}deg)`;
+                        
+                        background.appendChild(connection);
+                    }
+                }
+            }
+            
+            // Simulate system status changes
+            const statusText = document.getElementById('status-text');
+            const statusMessages = [
+                'All systems operational',
+                'Processing verification requests',
+                'Blockchain sync in progress',
+                'Database optimization running',
+                'Security protocols active'
+            ];
+            
+            let statusIndex = 0;
+            setInterval(() => {
+                statusIndex = (statusIndex + 1) % statusMessages.length;
+                statusText.textContent = statusMessages[statusIndex];
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

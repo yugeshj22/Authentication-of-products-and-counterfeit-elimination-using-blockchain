@@ -1,0 +1,8 @@
+cmd
+cls
+conda activate env
+cd blocks
+npx truffle migrate
+paste the contract address
+cd..
+python manage.py runserver

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #dbeafe;
+            --secondary: #6b7280;
+            --secondary-light: #f3f4f6;
+            --light: #f8fafc;
+            --dark: #1f2937;
+            --darker: #111827;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --border: #e5e7eb;
+            --border-light: #f1f5f9;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --radius-lg: 24px;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-primary: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            --gradient-success: linear-gradient(135deg, var(--success), #059669);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: var(--gradient);
+            color: var(--dark);
+            line-height: 1.7;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-attachment: fixed;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            animation: slideUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        h1 {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 32px 28px;
+            margin: 0;
+            font-weight: 800;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: -0.5px;
+        }
+        
+        h1:before {
+            content: '\f09d';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 36px;
+            opacity: 0.9;
+        }
+        
+        h1:after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(30px, -30px) scale(1); }
+            50% { transform: translate(20px, -40px) scale(1.1); }
+        }
+        
+        .order-info {
+            padding: 28px 32px;
+            background: var(--light);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .order-info p {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 0;
+            color: var(--darker);
+        }
+        
+        .order-info p:before {
+            content: '\f155';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: var(--success);
+            font-size: 24px;
+        }
+        
+        .order-id {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+            border: 2px solid var(--primary-light);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .order-id:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .error-message {
+            background: var(--danger-light);
+            color: var(--danger);
+            padding: 24px;
+            margin: 0 32px;
+            border-radius: var(--radius-sm);
+            border-left: 6px solid var(--danger);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 28px;
+            animation: shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            box-shadow: var(--shadow);
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+            20%, 40%, 60%, 80% { transform: translateX(8px); }
+        }
+        
+        .error-message:before {
+            content: '\f06a';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 20px;
+        }
+        
+        form {
+            padding: 36px 32px;
+        }
+        
+        .form-group {
+            margin-bottom: 32px;
+            position: relative;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 14px;
+            font-weight: 700;
+            color: var(--darker);
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.2px;
+        }
+        
+        label:before {
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            color: var(--primary);
+            font-size: 16px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        label[for="method"]:before {
+            content: '\f09d';
+        }
+        
+        select, input[type="text"], input[type="password"], input[type="date"] {
+            width: 100%;
+            padding: 18px 22px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 17px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            color: var(--dark);
+            font-weight: 500;
+        }
+        
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 18px;
+            cursor: pointer;
+        }
+        
+        select:hover, input:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-1px);
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+            background: white;
+        }
+        
+        .payment-method {
+            background: linear-gradient(135deg, var(--light), var(--secondary-light));
+            border-radius: var(--radius-sm);
+            padding: 32px;
+            margin-top: 24px;
+            border: 3px dashed var(--border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .payment-method:not(:has(.fade-in)) {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        }
+        
+        .payment-method:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.05), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .payment-method:hover:before {
+            left: 100%;
+        }
+        
+        .payment-method h3 {
+            color: var(--secondary);
+            font-size: 22px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 700;
+        }
+        
+        .payment-fields, .upi-fields, .cash-on-delivery-fields {
+            width: 100%;
+            animation: slideIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .card-input-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .submit-btn {
+            background: var(--gradient-success);
+            color: white;
+            border: none;
+            padding: 20px 52px;
+            border-radius: var(--radius-sm);
+            font-weight: 800;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 36px auto 0;
+            width: fit-content;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: -0.2px;
+            text-transform: uppercase;
+            font-size: 16px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(-1px) scale(1.01);
+        }
+        
+        .submit-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .submit-btn:hover:before {
+            left: 100%;
+        }
+        
+        .security-badge {
+            background: var(--primary-light);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 20px 24px;
+            margin-top: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .security-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .note {
+            background: var(--light);
+            border-radius: var(--radius-sm);
+            padding: 20px 24px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            color: var(--secondary);
+            font-size: 15px;
+            text-align: center;
+            font-weight: 500;
+            border: 1px solid var(--border-light);
+        }
+        
+        .card-logos {
+            display: flex;
+            gap: 14px;
+            margin-top: 12px;
+        }
+        
+        .card-logo {
+            width: 44px;
+            height: 28px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: var(--secondary);
+            border: 2px solid var(--border);
+            font-weight: 800;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+        
+        .card-logo:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+            font-size: 18px;
+            transition: color 0.3s ease;
+        }
+        
+        input:focus + .input-icon {
+            color: var(--primary);
+        }
+        
+        .hidden-input {
+            display: none;
+        }
+        
+        .payment-success {
+            background: var(--success-light);
+            border: 2px solid #bbf7d0;
+            border-radius: var(--radius-sm);
+            padding: 22px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--success);
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: var(--shadow);
+        }
+        
+        .expiry-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .card-input-group {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                padding: 16px;
+                align-items: flex-start;
+            }
+            
+            .container {
+                margin: 0;
+                border-radius: 16px;
+            }
+            
+            .order-info {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+                padding: 24px;
+            }
+            
+            h1 {
+                padding: 24px;
+                font-size: 28px;
+            }
+            
+            form {
+                padding: 28px 24px;
+            }
+            
+            .submit-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 18px;
+            }
+        }
+        
+        /* Loading animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <i class="fas fa-lock"></i>
+            Secure Payment
+        </h1>
+        
+        <div class="order-info">
+            <p><strong>Total Amount:</strong> ₹{{ order.total_amount }}</p>
+            <div class="order-id">Order #{{ order.id }}</div>
+        </div>
+
+        {% if error_message %}
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                {{ error_message }}
+            </div>
+        {% endif %}
+
+        <form method="POST" id="payment-form">                
+            {% csrf_token %}
+            
+            <!-- Hidden fields for proper date format -->
+            <input type="hidden" name="card_expiry" id="card_expiry" value="">
+            
+            <div class="form-group">
+                <label for="method">
+                    <i class="fas fa-credit-card"></i>
+                    Payment Method
+                </label>
+                <select id="method" name="method" required>
+                    <option value="">Select Payment Method</option>
+                    <option value="CARD">Credit/Debit Card</option>
+                    <option value="UPI">UPI Payment</option>
+                    <option value="cash_on_delivery">Cash On Delivery</option>
+                </select>
+            </div>
+            
+            <div id="gamechanger" class="payment-method">
+                <h3><i class="fas fa-hand-pointer"></i> Select a payment method to continue</h3>
+                <p style="color: var(--secondary); margin-top: 8px;">Choose your preferred payment option above</p>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-lock"></i> 
+                Pay ${{ order.total_amount }} Now
+                <i class="fas fa-arrow-right" style="font-size: 14px;"></i>
+            </button>
+            
+            <div class="security-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>256-bit SSL Encryption • Secure Payment</span>
+            </div>
+            
+            <div class="note">
+                <i class="fas fa-info-circle"></i>
+                <span>Your payment information is protected with bank-level security</span>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ff = document.getElementById('method');
+            const game = document.getElementById("gamechanger");
+            const paymentForm = document.getElementById('payment-form');
+            const hiddenExpiryInput = document.getElementById('card_expiry');
+
+            ff.addEventListener('change', function () {
+                switch (ff.value) {
+                    case "CARD":
+                        game.innerHTML = `
+                            <h3><i class="fas fa-credit-card"></i> Card Details</h3>
+                            <div id="card-fields" class="payment-fields fade-in">
+                                <div class="form-group">
+                                    <label for="card_details">Card Number</label>
+                                    <div class="input-with-icon">
+                                        <input type="text" name="card_details" id="card_details" placeholder="1234 5678 9012 3456" maxlength="19" required />
+                                        <i class="far fa-credit-card input-icon"></i>
+                                    </div>
+                                    <div class="card-logos">
+                                        <div class="card-logo">VISA</div>
+                                        <div class="card-logo">MC</div>
+                                        <div class="card-logo">AMEX</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="cardholder">Cardholder Name</label>
+                                    <input type="text" name="cardholder" id="cardholder" placeholder="John Doe" required />
+                                </div>
+                                
+                                <div class="card-input-group">
+                                    <div class="form-group">
+                                        <label for="expiry">Expiry Date</label>
+                                        <div class="input-with-icon">
+                                            <input type="date" name="expiry" placeholder="MM/YY" maxlength="5" required />
+                                            <i class="far fa-calendar input-icon"></i>
+                                        </div>
+                                    </div>
+                                
+                                <div class="form-group">
+                                    <label for="cvv">CVV</label>
+                                    <div class="input-with-icon">
+                                        <input type="password" name="cvv" id="cvv" placeholder="123" maxlength="3" required />
+                                        <i class="fas fa-lock input-icon"></i>
+                                    </div>
+                                </div>
+                            </div>`;
+                        break;
+                    case "UPI":
+                        game.innerHTML = `
+                            <h3><i class="fas fa-mobile-alt"></i> UPI Payment</h3>
+                            <div id="upi-fields" class="upi-fields fade-in">
+                                <div class="form-group">
+                                    <label for="upi_id">UPI ID</label>
+                                    <div class="input-with-icon">
+                                        <input type="text" name="upi_id" id="upi_id" placeholder="yourname@upi" required />
+                                        <i class="fas fa-qrcode input-icon"></i>
+                                    </div>
+                                </div>
+                                <div class="payment-success">
+                                    <i class="fas fa-bolt"></i>
+                                    Instant payment processing
+                                </div>
+                            </div>`;
+                        break;
+                    case "cash_on_delivery":
+                        game.innerHTML = `
+                            <h3><i class="fas fa-money-bill-wave"></i> Cash on Delivery</h3>
+                            <div id="cash-on-delivery-fields" class="cash-on-delivery-fields fade-in">
+                                <div class="form-group">
+                                    <label for="delivery_instructions">Delivery Instructions</label>
+                                    <input type="text" name="delivery_instructions" id="delivery_instructions" placeholder="Any special delivery instructions?" />
+                                </div>
+                                <div class="payment-success">
+                                    <i class="fas fa-info-circle"></i>
+                                    Pay $'{{ order.total_amount }}' when your order arrives
+                                </div>
+                            </div>`;
+                        break;
+                    default:
+                        game.innerHTML = `
+                            <h3><i class="fas fa-hand-pointer"></i> Select a Payment Method</h3>
+                            <p style="color: var(--secondary); margin-top: 8px;">Choose your preferred payment option above</p>`;
+                        break;
+                }
+            });
+
+            // Form submission handler
+            paymentForm.addEventListener('submit', function(e) {
+                const method = ff.value;
+                const submitBtn = document.querySelector('.submit-btn');
+                
+                // Handle card payment date conversion
+                if (method === 'CARD') {
+                    const expiryMonth = document.getElementById('expiry_month')?.value;
+                    const expiryYear = document.getElementById('expiry_year')?.value;
+                    
+                    if (expiryMonth && expiryYear) {
+                        // Convert to YYYY-MM-DD format (using first day of month)
+                        const formattedDate = `${expiryYear}-${expiryMonth}-01`;
+                        hiddenExpiryInput.value = formattedDate;
+                    }
+                }
+                
+                // Show loading state
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing Payment...';
+                submitBtn.disabled = true;
+                
+                // Allow form to submit normally
+                return true;
+            });
+
+            // Format card number input
+            document.addEventListener('input', function(e) {
+                if (e.target.name === 'card_number') {
+                    let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                    let formattedValue = value.replace(/(.{4})/g, '$1 ').trim();
+                    e.target.value = formattedValue;
+                }
+                
+                // Only allow numbers in CVV
+                if (e.target.name === 'cvv') {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                }
+            });
+
+            // Generate year options for expiry
+            function generateYearOptions() {
+                const currentYear = new Date().getFullYear();
+                let options = '';
+                for (let i = 0; i < 10; i++) {
+                    const year = currentYear + i;
+                    options += `<option value="${year}">${year}</option>`;
+                }
+                return options;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,762 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - FakeProduct Detection</title>
+    <link rel="stylesheet" href="{% static 'css/brand.css'%}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary-color: #f8f9fa;
+            --text-color: #333;
+            --light-gray: #e9ecef;
+            --border-color: #dee2e6;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--hover-shadow);
+        }
+
+        .form-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--error-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            box-sizing: border-box;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1em;
+            padding-right: 2.5rem;
+        }
+
+        .file-upload-container {
+            border: 2px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload-container:hover {
+            border-color: var(--primary-color);
+        }
+
+        .file-upload-container.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-upload-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .file-upload-text {
+            margin-bottom: 1rem;
+            color: #6c757d;
+        }
+
+        .file-upload-btn {
+            background-color: var(--light-gray);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 500;
+        }
+
+        .file-upload-btn:hover {
+            background-color: #dde2e6;
+        }
+
+        .preview-container {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .image-preview {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .form-hint {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dde2e6;
+            transform: translateY(-2px);
+        }
+
+        .barcode-scanner {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .scanner-btn {
+            background-color: var(--info-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background-color 0.2s;
+        }
+
+        .scanner-btn:hover {
+            background-color: #138496;
+        }
+
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .messages li {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+        }
+
+        .messages .success {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+            border-left: 4px solid var(--success-color);
+        }
+
+        .messages .error {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--error-color);
+            border-left: 4px solid var(--error-color);
+        }
+
+        .messages .warning {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning-color);
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .product-preview {
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .preview-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .preview-content {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0.5rem 1rem;
+        }
+
+        .preview-label {
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .horizontal-nav {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body class="theme-blue">
+    <header>
+        <div class="logo">
+            <i class="fas fa-shield-alt logo-icon"></i>
+            <h1>FakeProduct Detection</h1>
+        </div>
+
+        <nav class="horizontal-nav">
+            <a href="/brand_dashboard" class="nav-item">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/add_products" class="nav-item active">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Products</span>
+            </a>
+            <a href="/view_products" class="nav-item">
+                <i class="fas fa-eye"></i>
+                <span>View Products</span>
+            </a>
+            <a href="/view_order" class="nav-item">
+                <i class="fas fa-shopping-cart"></i>
+                <span>View Orders</span>
+            </a>
+            <a href="/view_payments" class="nav-item">
+                <i class="fas fa-credit-card"></i>
+                <span>View Payment</span>
+            </a>
+            <a href="/logout" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </nav>
+
+        <div class="header-right">
+            <div class="color-picker">
+                <div class="color-option active" data-theme="theme-blue" style="background-color: #4361ee;"></div>
+                <div class="color-option" data-theme="theme-purple" style="background-color: #7209b7;"></div>
+                <div class="color-option" data-theme="theme-green" style="background-color: #2a9d8f;"></div>
+                <div class="color-option" data-theme="theme-red" style="background-color: #e63946;"></div>
+                <div class="color-option" data-theme="theme-orange" style="background-color: #f8961e;"></div>
+            </div>
+
+            <!-- User Profile -->
+            <div class="user-profile">
+                <img src="https://img.freepik.com/free-vector/seasonal-sale-discounts-presents-purchase-visiting-boutiques-luxury-shopping-price-reduction-promotional-coupons-special-holiday-offers-vector-isolated-concept-metaphor-illustration_335657-2766.jpg?semt=ais_hybrid&w=740&q=80"
+                    alt="Admin User">
+                <span> Brand User</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Add New Product</h1>
+            <a href="{% url 'brand_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <div class="card form-container">
+            <form method="POST" enctype="multipart/form-data" id="productForm">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <!-- Product Name -->
+                    <div class="form-group">
+                        <label for="name" class="form-label required">Product Name</label>
+                        <input type="text" id="name" name="name" class="form-control"
+                            value="{{ form.name.value|default:'' }}" required>
+                        <div class="form-hint">Enter the product's official name</div>
+                    </div>
+
+                    <!-- Product Price -->
+                    <div class="form-group">
+                        <label for="price" class="form-label required">Price ($)</label>
+                        <input type="number" id="price" name="price" class="form-control" step="0.01" min="0"
+                            value="{{ form.price.value|default:'' }}" required>
+                        <div class="form-hint">Enter the product price in USD</div>
+                    </div>
+
+                    <!-- Product Barcode -->
+                    <div class="form-group">
+                        <label for="barcode" class="form-label required">Barcode</label>
+                        <input type="text" id="barcode" name="barcode" class="form-control"
+                            value="{{ form.barcode.value|default:'' }}" required>
+                        <div class="barcode-scanner">
+                            <button type="button" class="scanner-btn" id="scanBarcode">
+                                <i class="fas fa-camera"></i> Scan Barcode
+                            </button>
+                            <button type="button" class="scanner-btn" id="generateBarcode">
+                                <i class="fas fa-barcode"></i> Generate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Category -->
+                    <div class="form-group">
+                        <label for="category" class="form-label required">Category</label>
+                        <select id="category" name="category" class="form-control" required>
+                            <option value="">Select a category</option>
+                            <option value="Electronics" {% if form.category.value == "Electronics" %}selected{% endif %}>
+                                Electronics</option>
+                            <option value="Clothing" {% if form.category.value == "Clothing" %}selected{% endif %}>
+                                Clothing</option>
+                            <option value="Food" {% if form.category.value == "Food" %}selected{% endif %}>Food</option>
+                            <option value="Accessories" {% if form.category.value == "Accessories" %}selected{% endif %}>
+                                Accessories</option>
+                            <option value="Other" {% if form.category.value == "Other" %}selected{% endif %}>Other
+                            </option>
+                        </select>
+                        <div class="form-hint">Select the product category</div>
+                    </div>
+
+                    <!-- Product Quantity -->
+                    <div class="form-group">
+                        <label for="quantity" class="form-label required">Quantity</label>
+                        <input type="number" id="quantity" name="quantity" class="form-control" min="0"
+                            value="{{ form.quantity.value|default:'0' }}" required>
+                        <div class="form-hint">Enter available stock quantity</div>
+                    </div>
+
+                    <!-- Product Expiry Date -->
+                    <div class="form-group">
+                        <label for="expiry_date" class="form-label">Expiry Date</label>
+                        <input type="date" id="expiry_date" name="expiry_date" class="form-control"
+                            value="{{ form.expiry_date.value|default:'' }}">
+                        <div class="form-hint">For perishable products only</div>
+                    </div>
+
+                    <!-- Product Description -->
+                    <div class="form-group full-width">
+                        <label for="description" class="form-label required">Description</label>
+                        <textarea id="description" name="description" class="form-control" rows="4"
+                            required>{{ form.description.value|default:'' }}</textarea>
+                        <div class="form-hint">Provide a detailed product description</div>
+                    </div>
+
+                    <!-- Product Image Upload -->
+                    <div class="form-group full-width">
+                        <label class="form-label">Product Image</label>
+                        <div class="file-upload-container" id="fileUploadContainer">
+                            <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+                            <div class="file-upload-text">Drag & drop product image here or click to browse</div>
+                            <button type="button" class="file-upload-btn">Choose Image</button>
+                            <input type="file" id="product_image" name="product_image" class="file-input"
+                                accept="image/*">
+                        </div>
+                        <div class="preview-container" id="previewContainer" style="display: none;">
+                            <img src="" alt="Product Preview" class="image-preview" id="imagePreview">
+                        </div>
+                        <div class="form-hint">Recommended size: 800x600px. Supported formats: JPG, PNG, WebP</div>
+                    </div>
+                </div>
+
+                <!-- Product Preview -->
+                <div class="product-preview" id="productPreview" style="display: none;">
+                    <div class="preview-title">Product Preview</div>
+                    <div class="preview-content">
+                        <div class="preview-label">Name:</div>
+                        <div id="previewName">-</div>
+
+                        <div class="preview-label">Price:</div>
+                        <div id="previewPrice">-</div>
+
+                        <div class="preview-label">Category:</div>
+                        <div id="previewCategory">-</div>
+
+                        <div class="preview-label">Quantity:</div>
+                        <div id="previewQuantity">-</div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i>
+                        Reset Form
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i>
+                        Add Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Color theme changer
+        document.addEventListener('DOMContentLoaded', function () {
+            const colorOptions = document.querySelectorAll('.color-option');
+            const body = document.body;
+
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function () {
+                    // Remove active class from all options
+                    colorOptions.forEach(opt => opt.classList.remove('active'));
+
+                    // Add active class to clicked option
+                    this.classList.add('active');
+
+                    // Change theme
+                    const theme = this.getAttribute('data-theme');
+                    body.className = theme;
+
+                    // Update CSS variables for the new theme
+                    updateThemeColors(theme);
+                });
+            });
+
+            // Navigation active state
+            const navItems = document.querySelectorAll('.nav-item');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function (e) {
+                    // Only set active for non-dropdown items
+                    if (!this.classList.contains('nav-dropdown')) {
+                        navItems.forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                });
+            });
+
+            // File upload functionality
+            const fileInput = document.getElementById('product_image');
+            const fileUploadContainer = document.getElementById('fileUploadContainer');
+            const previewContainer = document.getElementById('previewContainer');
+            const imagePreview = document.getElementById('imagePreview');
+            const fileUploadBtn = fileUploadContainer.querySelector('.file-upload-btn');
+
+            // Click on container or button to trigger file input
+            fileUploadContainer.addEventListener('click', function (e) {
+                if (e.target !== fileInput) {
+                    fileInput.click();
+                }
+            });
+
+            fileUploadBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                fileInput.click();
+            });
+
+            // Handle file selection
+            fileInput.addEventListener('change', function () {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        imagePreview.src = e.target.result;
+                        previewContainer.style.display = 'block';
+                    }
+
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+
+            // Drag and drop functionality
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                fileUploadContainer.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                fileUploadContainer.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                fileUploadContainer.addEventListener(eventName, unhighlight, false);
+            });
+
+            function highlight() {
+                fileUploadContainer.classList.add('dragover');
+            }
+
+            function unhighlight() {
+                fileUploadContainer.classList.remove('dragover');
+            }
+
+            fileUploadContainer.addEventListener('drop', handleDrop, false);
+
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+
+                if (files.length) {
+                    fileInput.files = files;
+
+                    // Trigger change event
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            }
+
+            // Barcode scanner simulation
+            document.getElementById('scanBarcode').addEventListener('click', function () {
+                alert('Barcode scanner would open here. In a real application, this would access your camera.');
+            });
+
+            document.getElementById('generateBarcode').addEventListener('click', function () {
+                // Generate a random barcode for demo purposes
+                const randomBarcode = Math.floor(1000000000000 + Math.random() * 9000000000000);
+                document.getElementById('barcode').value = randomBarcode;
+            });
+
+            // Real-time product preview
+            const formFields = ['name', 'price', 'category', 'quantity'];
+            const previewFields = {
+                'name': 'previewName',
+                'price': 'previewPrice',
+                'category': 'previewCategory',
+                'quantity': 'previewQuantity'
+            };
+
+            formFields.forEach(field => {
+                document.getElementById(field).addEventListener('input', updatePreview);
+            });
+
+            function updatePreview() {
+                const preview = document.getElementById('productPreview');
+                let hasContent = false;
+
+                formFields.forEach(field => {
+                    const value = document.getElementById(field).value;
+                    const previewElement = document.getElementById(previewFields[field]);
+
+                    if (value) {
+                        previewElement.textContent = field === 'price' ? '$' + value : value;
+                        hasContent = true;
+                    } else {
+                        previewElement.textContent = '-';
+                    }
+                });
+
+                if (hasContent) {
+                    preview.style.display = 'block';
+                } else {
+                    preview.style.display = 'none';
+                }
+            }
+
+            // Form validation
+            const form = document.getElementById('productForm');
+            form.addEventListener('submit', function (e) {
+                let isValid = true;
+                const requiredFields = form.querySelectorAll('[required]');
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.style.borderColor = 'var(--error-color)';
+                    } else {
+                        field.style.borderColor = '';
+                    }
+                });
+
+                // Price validation
+                const priceField = document.getElementById('price');
+                if (priceField.value && parseFloat(priceField.value) <= 0) {
+                    isValid = false;
+                    priceField.style.borderColor = 'var(--error-color)';
+                    alert('Price must be greater than 0');
+                }
+
+                // Quantity validation
+                const quantityField = document.getElementById('quantity');
+                if (quantityField.value && parseInt(quantityField.value) < 0) {
+                    isValid = false;
+                    quantityField.style.borderColor = 'var(--error-color)';
+                    alert('Quantity cannot be negative');
+                }
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields correctly.');
+                }
+            });
+
+            // Update CSS variables based on theme
+            function updateThemeColors(theme) {
+                const root = document.documentElement;
+
+                switch (theme) {
+                    case 'theme-blue':
+                        root.style.setProperty('--primary-color', '#4361ee');
+                        root.style.setProperty('--primary-dark', '#3a56d4');
+                        break;
+                    case 'theme-purple':
+                        root.style.setProperty('--primary-color', '#7209b7');
+                        root.style.setProperty('--primary-dark', '#640a9e');
+                        break;
+                    case 'theme-green':
+                        root.style.setProperty('--primary-color', '#2a9d8f');
+                        root.style.setProperty('--primary-dark', '#24877b');
+                        break;
+                    case 'theme-red':
+                        root.style.setProperty('--primary-color', '#e63946');
+                        root.style.setProperty('--primary-dark', '#d32f3c');
+                        break;
+                    case 'theme-orange':
+                        root.style.setProperty('--primary-color', '#f8961e');
+                        root.style.setProperty('--primary-dark', '#e0871b');
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
